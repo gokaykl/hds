@@ -1,0 +1,79 @@
+name: Site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 2 * * 1'   # her pazartesi kaynaktan güncelle
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Hadis önbelleği
+        uses: actions/cache@v4
+        with:
+          path: data-cache
+          key: hadis-data-${{ github.run_id }}
+          restore-keys: hadis-data-
+
+      - name: Hadisleri indir (HadeethEnc.com)
+        env:
+          HADIS_OUT: web/data
+        run: |
+          # haftalık çalışmada açıklamalar güncellensin diye önbelleği 30 günden eski dosyalardan temizle
+          find data-cache/h -name '*.json' -mtime +30 -delete 2>/dev/null || true
+          python3 tools/fetch_data.py 2>&1 | tee fetch.log
+
+      - name: Arapça yazı tipi (Amiri, SIL OFL)
+        run: |
+          mkdir -p web/fonts
+          curl -fsSL --retry 3 -o web/fonts/arabic.ttf https://github.com/google/fonts/raw/main/ofl/amiri/Amiri-Regular.ttf || rm -f web/fonts/arabic.ttf
+          sed -i "s/__VER__/${GITHUB_RUN_ID}/" web/sw.js
+          touch web/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+      - name: Derleme kaydı
+        if: always()
+        run: |
+          mkdir -p /tmp/log
+          tail -n 40 fetch.log > /tmp/log/fetch.log 2>/dev/null || true
+          ls web web/data 2>&1 | head -30 > /tmp/log/files.txt
+          echo "build ${{ job.status }} ${GITHUB_SHA::7}" > /tmp/log/status.txt
+          cd /tmp/log && git init -q -b ci-log && git -c user.name=ci -c user.email=ci@local add . \
+            && git -c user.name=ci -c user.email=ci@local -c commit.gpgsign=false commit -qm kayit \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-log
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
+
+      - name: Yayın kaydı
+        if: always()
+        run: |
+          mkdir -p /tmp/log && cd /tmp/log
+          echo "deploy ${{ steps.d.outcome }} ${{ steps.d.outputs.page_url }} ${GITHUB_SHA::7}" > deploy.txt
+          git init -q -b ci-deploy && git -c user.name=ci -c user.email=ci@local add . \
+            && git -c user.name=ci -c user.email=ci@local -c commit.gpgsign=false commit -qm kayit \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-deploy

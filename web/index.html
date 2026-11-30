@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Hadis Ansiklopedisi</title>
+<meta name="theme-color" content="#f6f3ec">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Hadis">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face { font-family: "HArabic"; src: url("fonts/arabic.ttf") format("truetype"); font-display: swap; }
+:root {
+  --bg: #f6f3ec; --card: #fffdf8; --ink: #1d2721; --muted: #67756c; --line: #e7e1d3;
+  --green: #1d5c45; --green2: #2b7a59; --soft: #e8f0ea; --gold: #a97b22; --goldsoft: #f6ecd6;
+  --quote: #14503b; --shadow: 0 1px 2px rgba(30,40,30,.06), 0 4px 14px rgba(30,40,30,.06);
+  --fs: 18px; --afs: 27px;
+  --ar: "HArabic", "Noto Naskh Arabic", "Amiri", "Scheherazade New", "Traditional Arabic", serif;
+}
+html[data-theme="dark"] {
+  --bg: #0f1412; --card: #171e1b; --ink: #e5ebe7; --muted: #8fa097; --line: #25302b;
+  --green: #6cc79c; --green2: #4aa67c; --soft: #1c2a24; --gold: #d9b56b; --goldsoft: #2a2519;
+  --quote: #8fdcb5; --shadow: none;
+}
+html[data-theme="sepia"] {
+  --bg: #efe4cc; --card: #f8efda; --ink: #3a2e1f; --muted: #7a6a52; --line: #e0d2b2;
+  --green: #4d5e2a; --green2: #66793a; --soft: #e7e0c3; --gold: #946620; --goldsoft: #f0e1bd;
+  --quote: #4a3a12;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 16px; line-height: 1.5; overscroll-behavior: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+input, textarea, select { font: inherit; color: inherit; }
+svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ar { font-family: var(--ar); direction: rtl; text-align: right; }
+
+#app { position: fixed; inset: 0; overflow: hidden; }
+.view { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--bg); }
+.view.enter { animation: slideIn .22s ease-out; }
+@keyframes slideIn { from { transform: translateX(28px); opacity: .4; } to { transform: none; opacity: 1; } }
+.scroll { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+
+.bar { display: flex; align-items: center; gap: 4px; padding: calc(10px + env(safe-area-inset-top)) 8px 10px; min-height: 58px; background: var(--bg); border-bottom: 1px solid transparent; }
+.bar.line { border-bottom-color: var(--line); }
+.bar h1 { flex: 1; margin: 0 6px; font-size: 18px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ib { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--ink); }
+.ib:active { background: var(--soft); }
+.ib.on { color: var(--gold); }
+.ib.on svg { fill: currentColor; }
+
+.wrap { padding: 0 16px; }
+.hero { padding: calc(18px + env(safe-area-inset-top)) 18px 6px; }
+.hero .top { display: flex; align-items: center; justify-content: space-between; }
+.hero h1 { margin: 0; font-size: 25px; letter-spacing: -.3px; }
+.hero .sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.searchpill { margin: 14px 16px 6px; display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 13px 14px; color: var(--muted); box-shadow: var(--shadow); width: calc(100% - 32px); text-align: left; }
+
+.daily { margin: 14px 16px 4px; border-radius: 22px; padding: 18px 18px 16px; color: #f7f3e8; background: radial-gradient(120% 140% at 100% 0%, #2f8a64 0%, #1d5c45 45%, #123d2e 100%); box-shadow: 0 8px 24px rgba(20,70,50,.25); position: relative; overflow: hidden; text-align: left; display: block; width: calc(100% - 32px); }
+html[data-theme="sepia"] .daily { background: radial-gradient(120% 140% at 100% 0%, #7d8a3c 0%, #4d5e2a 50%, #33401a 100%); }
+.daily .lbl { font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; opacity: .85; display: flex; align-items: center; gap: 6px; }
+.daily .lbl svg { width: 16px; height: 16px; }
+.daily .arq { font-family: var(--ar); direction: rtl; font-size: 24px; line-height: 1.9; margin: 10px 0 6px; max-height: 3.8em; overflow: hidden; }
+.daily .tt { font-size: 16.5px; font-weight: 600; line-height: 1.45; }
+.daily .go { margin-top: 12px; font-size: 14px; opacity: .9; display: flex; align-items: center; gap: 4px; }
+.daily .go svg { width: 16px; height: 16px; }
+.daily .orn { position: absolute; right: -30px; top: -30px; width: 150px; height: 150px; opacity: .10; stroke: #fff; stroke-width: 1.2; }
+
+.quick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 16px 4px; }
+.qb { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 6px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 550; box-shadow: var(--shadow); }
+.qb svg { color: var(--green); }
+.qb .n { color: var(--muted); font-weight: 400; font-size: 12px; margin-top: -4px; }
+
+.cont { margin: 10px 16px 0; display: flex; align-items: center; gap: 12px; background: var(--goldsoft); border-radius: 16px; padding: 12px 14px; width: calc(100% - 32px); text-align: left; }
+.cont svg { color: var(--gold); }
+.cont .k { font-size: 12px; color: var(--gold); font-weight: 650; letter-spacing: .3px; }
+.cont .v { font-size: 14.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.sec { margin: 22px 16px 8px; font-size: 13px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; align-items: baseline; }
+.sec span { text-transform: none; letter-spacing: 0; font-weight: 500; }
+
+.cats { margin: 0 16px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
+.cat { display: flex; align-items: center; gap: 14px; padding: 14px 14px; width: 100%; text-align: left; border-top: 1px solid var(--line); }
+.cat:first-child { border-top: 0; }
+.cat:active, .item:active { background: var(--soft); }
+.cat .ic { width: 42px; height: 42px; border-radius: 13px; background: var(--soft); color: var(--green); display: grid; place-items: center; flex: none; }
+.cat .tx { flex: 1; min-width: 0; }
+.cat .nm { font-weight: 600; font-size: 15.5px; }
+.cat .ct { color: var(--muted); font-size: 13px; }
+.prog { height: 4px; border-radius: 4px; background: var(--line); margin-top: 7px; overflow: hidden; }
+.prog i { display: block; height: 100%; background: var(--green2); border-radius: 4px; }
+.chev { color: var(--muted); width: 18px; height: 18px; }
+
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 16px 10px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: none; padding: 8px 13px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 14px; white-space: nowrap; }
+.chip b { color: var(--muted); font-weight: 500; margin-left: 4px; }
+.chip.act { background: var(--green); color: #fff; border-color: var(--green); }
+.chip.act b { color: rgba(255,255,255,.8); }
+html[data-theme="dark"] .chip.act { color: #0f1412; }
+html[data-theme="dark"] .chip.act b { color: rgba(0,0,0,.6); }
+
+.catinfo { padding: 2px 16px 12px; color: var(--muted); font-size: 14px; }
+.list { margin: 0 16px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow); }
+.item { display: flex; gap: 12px; padding: 13px 14px; width: 100%; text-align: left; border-top: 1px solid var(--line); align-items: flex-start; }
+.item:first-child { border-top: 0; }
+.item { transition: background .6s; }
+.item.focus { background: var(--goldsoft); }
+.item .no { flex: none; min-width: 30px; height: 30px; border-radius: 9px; background: var(--soft); color: var(--green); font-size: 12.5px; font-weight: 700; display: grid; place-items: center; padding: 0 4px; }
+.item.read .no { background: var(--green2); color: #fff; }
+html[data-theme="dark"] .item.read .no { color: #0f1412; }
+.item .tt { flex: 1; font-size: 15.5px; line-height: 1.45; }
+.item .meta { display: block; font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.empty { text-align: center; color: var(--muted); padding: 50px 30px; font-size: 15px; }
+.empty svg { width: 44px; height: 44px; opacity: .5; display: block; margin: 0 auto 10px; }
+.more { display: block; margin: 14px auto; color: var(--green); font-weight: 600; padding: 10px 18px; }
+
+/* Hadis okuma */
+.reader { padding: 6px 18px 30px; }
+.rtitle { font-size: calc(var(--fs) + 2px); font-weight: 700; line-height: 1.4; margin: 6px 0 14px; letter-spacing: -.2px; }
+.arbox { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; margin-bottom: 16px; box-shadow: var(--shadow); position: relative; }
+.arbox .ar { font-size: var(--afs); line-height: 2.05; word-spacing: 2px; }
+.arbox .ar .q { color: var(--quote); }
+.arbox .tools { display: flex; justify-content: flex-start; gap: 6px; margin-top: 6px; border-top: 1px dashed var(--line); padding-top: 8px; }
+.mini { font-size: 13px; color: var(--muted); padding: 6px 10px; border-radius: 10px; display: flex; align-items: center; gap: 5px; }
+.mini svg { width: 16px; height: 16px; }
+.mini:active { background: var(--soft); }
+.trtext { font-size: var(--fs); line-height: 1.7; margin-bottom: 14px; }
+.trtext .q { color: var(--quote); font-weight: 600; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.badge { font-size: 13px; padding: 5px 11px; border-radius: 999px; background: var(--soft); color: var(--green); font-weight: 600; display: inline-flex; gap: 6px; align-items: center; }
+.badge.src { background: var(--goldsoft); color: var(--gold); }
+.badge svg { width: 14px; height: 14px; }
+.acc { margin-top: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.acc > button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 14px 16px; font-weight: 650; font-size: 15.5px; text-align: left; }
+.acc > button .ic { color: var(--green); }
+.acc > button .ch { margin-left: auto; transition: transform .2s; color: var(--muted); width: 18px; height: 18px; }
+.acc.open > button .ch { transform: rotate(180deg); }
+.acc .body { display: none; padding: 0 16px 16px; font-size: calc(var(--fs) - 1px); line-height: 1.72; }
+.acc.open .body { display: block; }
+.acc .body p { margin: 0 0 10px; }
+.acc .body ol { margin: 0; padding-left: 22px; }
+.acc .body li { margin-bottom: 10px; }
+.acc .body li::marker { color: var(--green); font-weight: 700; }
+.acc .body .ar { font-size: calc(var(--afs) - 5px); line-height: 2; }
+.words { display: grid; gap: 8px; }
+.word { border-radius: 12px; background: var(--bg); padding: 10px 12px; }
+.word .w { font-family: var(--ar); font-size: calc(var(--afs) - 3px); color: var(--quote); direction: rtl; text-align: right; }
+.word .m { direction: rtl; text-align: right; font-family: var(--ar); font-size: calc(var(--afs) - 8px); }
+.word .m.tr { direction: ltr; text-align: left; font-family: inherit; font-size: calc(var(--fs) - 1px); }
+.catlinks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.catlinks button { font-size: 13px; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.note { width: 100%; min-height: 90px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); padding: 12px; resize: vertical; font-size: 16px; line-height: 1.5; outline: none; }
+.note:focus { border-color: var(--green2); }
+.credit { margin-top: 18px; text-align: center; font-size: 12.5px; color: var(--muted); }
+.credit a { color: var(--green); }
+
+.dock { display: flex; justify-content: space-around; align-items: center; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--line); }
+.dock button { display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 11.5px; color: var(--muted); padding: 6px 8px; border-radius: 12px; min-width: 58px; }
+.dock button:active { background: var(--soft); }
+.dock button[disabled] { opacity: .3; }
+.dock .play { background: var(--green); color: #fff; border-radius: 16px; padding: 8px 16px; }
+html[data-theme="dark"] .dock .play { color: #0f1412; }
+.dock .play.on { background: var(--gold); }
+
+/* Arama */
+.sbox { display: flex; align-items: center; gap: 8px; flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 0 12px; height: 46px; }
+.sbox input { flex: 1; border: 0; outline: none; background: none; font-size: 16px; min-width: 0; }
+.sbox svg { color: var(--muted); width: 20px; height: 20px; }
+.hint { padding: 8px 18px; color: var(--muted); font-size: 13.5px; }
+.sugg { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 16px; }
+
+/* Ayarlar */
+.set { margin: 0 16px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row .l { flex: 1; }
+.row .l small { display: block; color: var(--muted); font-size: 12.5px; }
+.seg { display: flex; background: var(--bg); border-radius: 12px; padding: 3px; gap: 2px; }
+.seg button { padding: 7px 10px; border-radius: 9px; font-size: 13.5px; color: var(--muted); }
+.seg button.act { background: var(--card); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.sw { width: 50px; height: 30px; border-radius: 30px; background: var(--line); position: relative; flex: none; transition: background .15s; }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
+.sw.on { background: var(--green2); }
+.sw.on::after { transform: translateX(20px); }
+.stepper { display: flex; align-items: center; gap: 4px; }
+.stepper button { width: 38px; height: 38px; border-radius: 11px; background: var(--bg); font-weight: 700; font-size: 18px; }
+.stepper span { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; font-size: 14px; }
+.preview { margin: 0 16px 14px; padding: 14px 16px; background: var(--card); border: 1px dashed var(--line); border-radius: 16px; }
+.preview .ar { font-size: var(--afs); line-height: 2; }
+.preview .tr { font-size: var(--fs); }
+
+.toast { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(20px); background: rgba(25,30,28,.94); color: #fff; padding: 11px 18px; border-radius: 14px; font-size: 14.5px; opacity: 0; pointer-events: none; transition: .2s; max-width: 86%; text-align: center; z-index: 50; }
+.toast.show { opacity: 1; transform: translateX(-50%); }
+.toast button { color: #8fe0b8; font-weight: 700; margin-left: 10px; pointer-events: auto; }
+.spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--green); animation: sp 0.8s linear infinite; margin: 60px auto; }
+@keyframes sp { to { transform: rotate(360deg); } }
+.tabs { display: flex; gap: 8px; padding: 0 16px 12px; }
+.tabs .chip { flex: 1; text-align: center; }
+mark { background: var(--goldsoft); color: inherit; border-radius: 3px; padding: 0 1px; }
+.about { padding: 14px 16px; font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+.about b { color: var(--ink); }
+.about ul { margin: 6px 0 0; padding-left: 18px; }
+.ios { margin: 12px 16px 0; padding: 12px 14px; border-radius: 16px; background: var(--soft); font-size: 14px; display: flex; gap: 10px; align-items: flex-start; }
+.ios .x { margin-left: auto; color: var(--muted); }
+.ios .x svg { width: 18px; height: 18px; }
+.notetxt { font-size: 13.5px; color: var(--muted); margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-style: italic; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+// ---------- Yardımcılar ----------
+const $ = (s, r = document) => r.querySelector(s);
+const N = window.HadisNative || null;
+const WEB = !N;
+const WS = WEB && "speechSynthesis" in window ? window.speechSynthesis : null;
+const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const STANDALONE = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clean = s => String(s || "").replace(/\r/g, "").trim();
+const I = {
+  back: '<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
+  next: '<svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>',
+  prev: '<svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>',
+  search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+  gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  star: '<svg viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17l-5.38 2.85 1.03-6L3.3 9.6l6-.9z"/></svg>',
+  shuffle: '<svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',
+  note: '<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  book: '<svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+  stop: '<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  share: '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
+  copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+  down: '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+  light: '<svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>',
+  list: '<svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',
+  lang: '<svg viewBox="0 0 24 24"><path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+  moon: '<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  orn: '<svg viewBox="0 0 100 100"><path d="M50 2l12 22 24-6-6 24 22 12-22 12 6 24-24-6-12 22-12-22-24 6 6-24L-2 50l22-12-6-24 24 6z"/><circle cx="50" cy="50" r="22"/><circle cx="50" cy="50" r="12"/></svg>'
+};
+const CAT_ICONS = {
+  1: '<svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>',
+  2: '<svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5M8 7h8M8 11h6"/></svg>',
+  3: '<svg viewBox="0 0 24 24"><path d="M12 2l2.6 6.3L21 9l-5 4.4L17.5 20 12 16.6 6.5 20 8 13.4 3 9l6.4-.7z"/></svg>',
+  4: '<svg viewBox="0 0 24 24"><path d="M12 3v18M5 7h14M7 7l-4 7a4 4 0 0 0 8 0zM17 7l-4 7a4 4 0 0 0 8 0z"/></svg>',
+  5: '<svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+  6: '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  7: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+};
+
+let toastT = 0;
+function toast(msg, action, fn) {
+  const t = $("#toast");
+  t.innerHTML = esc(msg) + (action ? ' <button id="tact">' + esc(action) + "</button>" : "");
+  if (action) $("#tact").onclick = () => { t.classList.remove("show"); fn(); };
+  t.classList.add("show");
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove("show"), action ? 5000 : 2200);
+}
+
+// ---------- Saklama ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("h." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("h." + k, JSON.stringify(v)); } catch (e) { /* dolu */ } }
+};
+const DEF = { theme: "auto", fs: 18, afs: 27, ar: true, hareke: true, openExp: true, rate: 1.0, readAr: true, readExp: false };
+let S = Object.assign({}, DEF, store.get("set", {}));
+let favs = store.get("fav", []);          // [{i, t}]
+let notes = store.get("notes", {});       // {id: metin}
+let readSet = new Set(store.get("read", []));
+let last = store.get("last", null);       // {i, t}
+const saveS = () => store.set("set", S);
+const isFav = id => favs.some(f => f.i === id);
+
+// ---------- Arama metni sadeleştirme (fetch_data.py ile aynı) ----------
+const TRF = { "ı": "i", "İ": "i", "I": "i", "ş": "s", "Ş": "s", "ğ": "g", "Ğ": "g", "ü": "u", "Ü": "u", "ö": "o", "Ö": "o", "ç": "c", "Ç": "c", "â": "a", "Â": "a", "î": "i", "Î": "i", "û": "u", "Û": "u" };
+const ARF = { "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ة": "ه", "ى": "ي", "ؤ": "و", "ئ": "ي" };
+const AR_MARKS = /[ؐ-ًؚ-ٰٟۖ-ۭـ]/g;
+function fold(s) {
+  let t = String(s || "").replace(/[ıİIşŞğĞüÜöÖçÇâÂîÎûÛ]/g, c => TRF[c]).toLowerCase();
+  t = t.normalize("NFKD").replace(/[̀-ͯ]/g, "");
+  t = t.replace(AR_MARKS, "").replace(/[أإآٱةىؤئ]/g, c => ARF[c]);
+  return t.replace(/[^0-9a-z؀-ۿ]+/g, " ").replace(/\s+/g, " ").trim();
+}
+const stripHareke = s => String(s || "").replace(AR_MARKS, "");
+
+// ---------- Ağ / veri ----------
+let httpSeq = 0;
+const httpWait = {};
+window.__http = (id, code, body) => { const w = httpWait[id]; if (!w) return; delete httpWait[id]; code >= 200 && code < 300 ? w.ok(body) : w.no(new Error("HTTP " + code)); };
+function httpGet(url) {
+  if (N && N.httpGet) return new Promise((ok, no) => { const id = "r" + (++httpSeq); httpWait[id] = { ok, no }; N.httpGet(id, url); });
+  return fetch(url).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
+}
+const API = "https://hadeethenc.com/api/v1/";
+const api = (path, params) => httpGet(API + path + "?" + new URLSearchParams(Object.assign({ language: "tr" }, params))).then(JSON.parse);
+const local = p => fetch(p).then(r => { if (!r.ok) throw new Error(p); return r.json(); });
+
+const D = { mode: "", cats: [], cat: {}, kids: {}, index: [], byId: {}, search: null, lists: {}, detail: {}, version: "" };
+async function loadData() {
+  try {
+    const [cats, idx] = await Promise.all([local("data/cats.json"), local("data/index.json")]);
+    D.mode = "offline"; D.version = idx.v || "";
+    setCats(cats);
+    D.index = idx.h;
+    for (const h of D.index) D.byId[h.i] = h;
+  } catch (e) {
+    D.mode = "online";
+    const raw = await api("categories/list/", {});
+    setCats(raw.map(c => ({ id: +c.id, t: c.title, n: +c.hadeeths_count || 0, p: c.parent_id ? +c.parent_id : 0 })));
+  }
+}
+function setCats(cats) {
+  D.cats = cats; D.cat = {}; D.kids = {};
+  for (const c of cats) { D.cat[c.id] = c; (D.kids[c.p] = D.kids[c.p] || []).push(c); }
+}
+const descCache = {};
+function desc(id) {
+  if (descCache[id]) return descCache[id];
+  const set = new Set([id]);
+  const st = [id];
+  while (st.length) for (const k of D.kids[st.pop()] || []) if (!set.has(k.id)) { set.add(k.id); st.push(k.id); }
+  return (descCache[id] = set);
+}
+async function catList(id) {
+  if (D.lists[id]) return D.lists[id];
+  let out;
+  if (D.mode === "offline") {
+    const set = desc(id);
+    out = D.index.filter(h => h.c.some(c => set.has(c)));
+  } else {
+    out = [];
+    let page = 1, lastPage = 1;
+    do {
+      const r = await api("hadeeths/list/", { category_id: id, page, per_page: 100 });
+      for (const h of r.data || []) { const it = { i: +h.id, t: h.title, c: [], g: "" }; out.push(it); if (!D.byId[it.i]) D.byId[it.i] = it; }
+      lastPage = +(r.meta && r.meta.last_page) || 1;
+      page++;
+    } while (page <= lastPage);
+  }
+  return (D.lists[id] = out);
+}
+async function hadith(id) {
+  if (D.detail[id]) return D.detail[id];
+  let d;
+  if (D.mode === "offline") {
+    try { d = await local("data/h/" + id + ".json"); } catch (e) { d = null; }
+  }
+  if (!d) d = await api("hadeeths/one/", { id });
+  d.id = +d.id;
+  return (D.detail[id] = d);
+}
+async function allForSearch() {
+  if (D.search) return D.search;
+  if (D.mode === "offline") {
+    const raw = await local("data/search.json");
+    D.search = D.index.map(h => ({ h, s: raw[h.i] || fold(h.t), ft: fold(h.t) }));
+  } else {
+    const roots = (D.kids[0] || []).map(c => c.id);
+    const seen = new Set(), arr = [];
+    for (const r of roots) for (const h of await catList(r)) if (!seen.has(h.i)) { seen.add(h.i); arr.push({ h, s: fold(h.t), ft: fold(h.t) }); }
+    D.search = arr;
+  }
+  return D.search;
+}
+const count = () => D.mode === "offline" ? D.index.length : (D.kids[0] || []).reduce((a, c) => a + c.n, 0);
+function dailyId() {
+  if (!D.index.length) return null;
+  const day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+  return D.index[(day * 7919 + 13) % D.index.length].i;
+}
+
+// ---------- Tema ----------
+const mq = window.matchMedia("(prefers-color-scheme: dark)");
+function applyTheme() {
+  const t = S.theme === "auto" ? (mq.matches ? "dark" : "light") : S.theme;
+  document.documentElement.dataset.theme = t;
+  document.documentElement.style.setProperty("--fs", S.fs + "px");
+  document.documentElement.style.setProperty("--afs", S.afs + "px");
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  if (N && N.setBars) N.setBars(bg, t !== "dark");
+  const tc = document.querySelector('meta[name="theme-color"]');
+  if (tc) tc.content = bg;
+  const sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+  if (sb) sb.content = t === "dark" ? "black" : "default";
+}
+mq.addEventListener && mq.addEventListener("change", applyTheme);
+
+// ---------- Gezinme ----------
+const stack = [];
+const app = $("#app");
+function push(v) {
+  const cur = stack[stack.length - 1];
+  if (cur && cur.el) { cur.scroll = ($(".scroll", cur.el) || {}).scrollTop || 0; }
+  if (WEB && stack.length) { try { history.pushState({ d: stack.length + 1 }, ""); } catch (e) { /* yok */ } }
+  stack.push(v);
+  show(true);
+}
+function replaceTop(v) { stack[stack.length - 1] = v; show(false); }
+function pop() {
+  if (stack.length <= 1) return false;
+  const old = stack.pop();
+  if (old.leave) old.leave();
+  if (old.type === "hadith") stack[stack.length - 1].focusId = old.id;
+  show(false, true);
+  return true;
+}
+function show(anim, restore) {
+  const v = stack[stack.length - 1];
+  stopSpeak();
+  app.innerHTML = "";
+  const el = document.createElement("div");
+  el.className = "view" + (anim ? " enter" : "");
+  app.appendChild(el);
+  v.el = el;
+  VIEWS[v.type](v, el);
+  if (restore && v.scroll) { const sc = $(".scroll", el); if (sc) sc.scrollTop = v.scroll; }
+}
+function goBack() { if (WEB && stack.length > 1) history.back(); else pop(); }
+if (WEB) {
+  try { history.replaceState({ d: 1 }, ""); } catch (e) { /* yok */ }
+  window.addEventListener("popstate", () => { if (stack.length > 1) pop(); });
+}
+window.__onBack = () => {
+  if ($("#toast").classList.contains("show")) $("#toast").classList.remove("show");
+  return pop();
+};
+function bar(title, right = "", cls = "") {
+  return '<div class="bar ' + cls + '"><button class="ib" data-back>' + I.back + "</button><h1>" + esc(title) + "</h1>" + right + "</div>";
+}
+function wire(el) {
+  el.querySelectorAll("[data-back]").forEach(b => b.onclick = goBack);
+}
+
+// ---------- Görünümler ----------
+const VIEWS = {};
+
+VIEWS.home = (v, el) => {
+  const roots = D.kids[0] || [];
+  const did = dailyId();
+  el.innerHTML = '<div class="scroll">' +
+    '<div class="hero"><div class="top"><div><h1>Hadis Ansiklopedisi</h1><div class="sub">' + count().toLocaleString("tr-TR") + " hadis · Türkçe açıklamalı · kaynak: HadeethEnc.com" + (D.mode === "online" ? " · çevrimiçi" : "") + '</div></div><button class="ib" id="gear">' + I.gear + "</button></div></div>" +
+    '<button class="searchpill" id="sp">' + I.search + "<span>Hadislerde ara…</span></button>" +
+    (did ? '<button class="daily" id="daily">' + I.orn.replace("<svg", '<svg class="orn"') + '<div class="lbl">' + I.sun + 'Günün hadisi</div><div class="arq" id="darq"></div><div class="tt">' + esc(D.byId[did].t) + '</div><div class="go">Oku ' + I.next + "</div></button>" : "") +
+    (last ? '<button class="cont" id="cont">' + I.clock + '<div style="flex:1;min-width:0"><div class="k">KALDIĞIN YER</div><div class="v">' + esc(last.t) + "</div></div>" + I.next.replace("<svg", '<svg class="chev"') + "</button>" : "") +
+    '<div class="quick">' +
+      '<button class="qb" id="rnd">' + I.shuffle + "Rastgele</button>" +
+      '<button class="qb" id="fav">' + I.star + 'Favoriler<span class="n">' + favs.length + "</span></button>" +
+      '<button class="qb" id="nts">' + I.note + 'Notlarım<span class="n">' + Object.keys(notes).length + "</span></button>" +
+    "</div>" +
+    '<div class="sec">Konular <span>' + readSet.size + " okundu</span></div>" +
+    '<div class="cats">' + roots.map(c => catRow(c, CAT_ICONS[c.id] || I.book)).join("") + "</div>" +
+    '<div class="credit">Kaynak: <a href="https://hadeethenc.com/tr">HadeethEnc.com</a> — Nebevi Hadisler Ansiklopedisi</div>' +
+    "</div>";
+  $("#gear", el).onclick = () => push({ type: "settings" });
+  $("#sp", el).onclick = () => push({ type: "search", q: "" });
+  if (did) {
+    $("#daily", el).onclick = () => openHadith(did, D.index.map(h => h.i));
+    hadith(did).then(d => {
+      const q = $("#darq", el); if (!q) return;
+      const ar = clean(d.hadeeth_ar);
+      const m = ar.match(/«([^»]+)»?/);
+      q.textContent = S.hareke ? (m ? m[1] : ar) : stripHareke(m ? m[1] : ar);
+    }).catch(() => {});
+  }
+  if (last) $("#cont", el).onclick = () => openHadith(last.i, last.ctx || [last.i]);
+  $("#rnd", el).onclick = randomHadith;
+  $("#fav", el).onclick = () => push({ type: "saved", tab: "fav" });
+  $("#nts", el).onclick = () => push({ type: "saved", tab: "notes" });
+  el.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => push({ type: "cat", id: +b.dataset.cat }));
+  el.querySelectorAll(".credit a").forEach(a => a.onclick = e => { e.preventDefault(); openUrl(a.href); });
+  iosBanner(el);
+};
+function catRow(c, icon) {
+  const done = D.mode === "offline" ? readIn(c.id) : 0;
+  const pct = c.n ? Math.min(100, Math.round(done * 100 / c.n)) : 0;
+  return '<button class="cat" data-cat="' + c.id + '"><div class="ic">' + icon + '</div><div class="tx"><div class="nm">' + esc(c.t) + '</div><div class="ct">' + c.n + " hadis" + (done ? " · " + done + " okundu" : "") + "</div>" + (done ? '<div class="prog"><i style="width:' + pct + '%"></i></div>' : "") + "</div>" + I.next.replace("<svg", '<svg class="chev"') + "</button>";
+}
+function readIn(catId) {
+  if (!readSet.size) return 0;
+  const set = desc(catId);
+  let n = 0;
+  for (const h of D.index) if (readSet.has(h.i) && h.c.some(c => set.has(c))) n++;
+  return n;
+}
+async function randomHadith() {
+  if (D.index.length) { const h = D.index[Math.floor(Math.random() * D.index.length)]; openHadith(h.i, [h.i], true); return; }
+  const roots = D.kids[0] || [];
+  try {
+    const l = await catList(roots[Math.floor(Math.random() * roots.length)].id);
+    const h = l[Math.floor(Math.random() * l.length)];
+    openHadith(h.i, [h.i], true);
+  } catch (e) { toast("İnternet bağlantısı yok"); }
+}
+
+VIEWS.cat = (v, el) => {
+  const c = D.cat[v.id];
+  const sub = D.kids[v.id] || [];
+  const parent = c.p ? D.cat[c.p] : null;
+  el.innerHTML = bar(c.t, '<button class="ib" id="srch">' + I.search + "</button>") +
+    '<div class="scroll">' +
+    (parent ? '<div class="catinfo">' + esc(parent.t) + "</div>" : "") +
+    (sub.length ? '<div class="chips">' + sub.map(s => '<button class="chip" data-sub="' + s.id + '">' + esc(s.t) + "<b>" + s.n + "</b></button>").join("") + "</div>" : "") +
+    '<div id="lst"><div class="spin"></div></div></div>';
+  wire(el);
+  $("#srch", el).onclick = () => push({ type: "search", q: "", cat: v.id });
+  el.querySelectorAll("[data-sub]").forEach(b => b.onclick = () => push({ type: "cat", id: +b.dataset.sub }));
+  catList(v.id).then(list => renderList($("#lst", el), list, { info: true })).catch(() => {
+    $("#lst", el).innerHTML = '<div class="empty">' + I.x + "Liste yüklenemedi.<br>İnternet bağlantını kontrol et.</div>";
+  });
+};
+function renderList(box, list, opt = {}) {
+  if (!box) return;
+  if (!list.length) { box.innerHTML = '<div class="empty">' + I.list + esc(opt.empty || "Burada hadis yok.") + "</div>"; return; }
+  const ids = list.map(h => h.i);
+  let read = 0; for (const id of ids) if (readSet.has(id)) read++;
+  box.innerHTML = (opt.info ? '<div class="catinfo">' + list.length + " hadis" + (read ? " · " + read + " okundu" : "") + "</div>" : "") + '<div class="list"></div>';
+  const L = $(".list", box);
+  let shown = 0;
+  const step = 60;
+  const more = document.createElement("button");
+  more.className = "more";
+  function addMore() {
+    const end = Math.min(list.length, shown + step);
+    let html = "";
+    for (let k = shown; k < end; k++) {
+      const h = list[k];
+      const n = notes[h.i];
+      html += '<button class="item' + (readSet.has(h.i) ? " read" : "") + '" data-h="' + h.i + '"><span class="no">' + (readSet.has(h.i) ? I.check.replace("<svg", '<svg style="width:16px;height:16px"') : k + 1) + '</span><span class="tt">' + (opt.mark ? opt.mark(h.t) : esc(h.t)) +
+        (h.g || opt.sub ? '<span class="meta">' + esc([h.g, opt.sub && opt.sub(h)].filter(Boolean).join(" · ")) + "</span>" : "") +
+        (opt.notes && n ? '<span class="notetxt">“' + esc(n) + '”</span>' : "") + "</span></button>";
+    }
+    L.insertAdjacentHTML("beforeend", html);
+    shown = end;
+    if (shown < list.length) { more.textContent = "Daha fazla göster (" + (list.length - shown) + ")"; if (!more.isConnected) box.appendChild(more); }
+    else if (more.isConnected) more.remove();
+  }
+  more.onclick = addMore;
+  L.onclick = e => { const b = e.target.closest("[data-h]"); if (b) openHadith(+b.dataset.h, ids); };
+  addMore();
+  const sc = box.closest(".scroll");
+  const view = stack.find(s => s.el && s.el.contains(box));
+  if (sc && view && (view.scroll || view.focusId)) {
+    const want = view.focusId ? ids.indexOf(view.focusId) : -1;
+    while (shown < list.length && (shown <= want + 10 || sc.scrollHeight < (view.scroll || 0) + sc.clientHeight * 2)) addMore();
+    sc.scrollTop = view.scroll || 0;
+    const it = want >= 0 ? L.querySelector('[data-h="' + view.focusId + '"]') : null;
+    if (it) {
+      const r = it.getBoundingClientRect(), sr = sc.getBoundingClientRect();
+      if (r.top < sr.top + 10 || r.bottom > sr.bottom - 10) sc.scrollTop += r.top - sr.top - sc.clientHeight / 3;
+      it.classList.add("focus");
+      setTimeout(() => it.classList.remove("focus"), 1600);
+    }
+    view.focusId = 0;
+  }
+  if (sc) sc.addEventListener("scroll", () => { if (shown < list.length && sc.scrollTop + sc.clientHeight > sc.scrollHeight - 600) addMore(); }, { passive: true });
+}
+
+function openHadith(id, ctx, replace) {
+  const v = { type: "hadith", id, ctx: ctx && ctx.length ? ctx : [id] };
+  replace && stack[stack.length - 1].type === "hadith" ? replaceTop(v) : push(v);
+}
+
+VIEWS.hadith = (v, el) => {
+  const pos = v.ctx.indexOf(v.id);
+  const fav = isFav(v.id);
+  el.innerHTML = '<div class="bar line"><button class="ib" data-back>' + I.back + '</button><h1 style="font-size:15px;color:var(--muted);font-weight:500">' + (v.ctx.length > 1 ? (pos + 1) + " / " + v.ctx.length : "Hadis") + "</h1>" +
+    '<button class="ib" id="aa" title="Yazı boyutu">' + '<svg viewBox="0 0 24 24"><path d="M4 19l5-14 5 14M6 14h6M15 19l3.5-9 3.5 9M16.2 16h4.6"/></svg>' + "</button>" +
+    '<button class="ib' + (fav ? " on" : "") + '" id="fv">' + I.star + "</button></div>" +
+    '<div class="scroll" id="sc"><div class="spin"></div></div>' +
+    '<div class="dock">' +
+      '<button id="pv"' + (pos > 0 ? "" : " disabled") + ">" + I.prev + "Önceki</button>" +
+      '<button id="cp">' + I.copy + "Kopyala</button>" +
+      '<button id="pl" class="play">' + I.play + "Dinle</button>" +
+      '<button id="sh">' + I.share + "Paylaş</button>" +
+      '<button id="nx"' + (pos >= 0 && pos < v.ctx.length - 1 ? "" : " disabled") + ">" + I.next + "Sonraki</button>" +
+    "</div>";
+  wire(el);
+  const go = d => { const p = pos + d; if (p >= 0 && p < v.ctx.length) openHadith(v.ctx[p], v.ctx, true); };
+  $("#pv", el).onclick = () => go(-1);
+  $("#nx", el).onclick = () => go(1);
+  $("#fv", el).onclick = () => {
+    const t = (D.detail[v.id] && D.detail[v.id].title) || (D.byId[v.id] && D.byId[v.id].t) || "";
+    if (isFav(v.id)) { favs = favs.filter(f => f.i !== v.id); toast("Favorilerden çıkarıldı"); }
+    else { favs.unshift({ i: v.id, t }); toast("Favorilere eklendi"); }
+    store.set("fav", favs);
+    $("#fv", el).classList.toggle("on", isFav(v.id));
+  };
+  $("#aa", el).onclick = () => {
+    const sizes = [16, 18, 20, 22, 24];
+    const k = (sizes.indexOf(S.fs) + 1) % sizes.length;
+    S.fs = sizes[k]; S.afs = [23, 27, 31, 35, 39][k]; saveS(); applyTheme();
+    toast("Yazı boyutu: " + (k + 1) + " / 5");
+  };
+  // kaydırarak önceki / sonraki
+  let sx = 0, sy = 0, st = 0;
+  const sc = $("#sc", el);
+  sc.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); }, { passive: true });
+  sc.addEventListener("touchend", e => {
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Date.now() - st < 600 && Math.abs(dx) > 80 && Math.abs(dy) < 60 && !window.getSelection().toString()) go(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  hadith(v.id).then(d => {
+    if (stack[stack.length - 1] !== v) return;
+    v.d = d;
+    readSet.add(v.id); store.set("read", [...readSet]);
+    last = { i: v.id, t: d.title, ctx: v.ctx.length <= 3000 ? v.ctx : [v.id] }; store.set("last", last);
+    renderHadith(v, d, sc);
+    $("#cp", el).onclick = () => { copyText(shareText(d)); toast("Kopyalandı"); };
+    $("#sh", el).onclick = () => share(shareText(d));
+    $("#pl", el).onclick = () => speaking ? stopSpeak() : speakHadith(d);
+  }).catch(() => {
+    sc.innerHTML = '<div class="empty">' + I.x + 'Hadis yüklenemedi.<br>İnternet bağlantını kontrol et.<br><br><button class="chip" id="rt">Tekrar dene</button></div>';
+    $("#rt", sc).onclick = () => replaceTop(v);
+  });
+};
+function quoteAr(s) {
+  return esc(s).replace(/«([^»]*)»/g, '<span class="q">«$1»</span>');
+}
+function paras(s) {
+  return clean(s).split(/\n+/).filter(Boolean).map(p => "<p>" + esc(p) + "</p>").join("");
+}
+function renderHadith(v, d, sc) {
+  let ar = clean(d.hadeeth_ar);
+  if (!S.hareke) ar = stripHareke(ar);
+  const tr = clean(d.hadeeth);
+  const hints = (d.hints || []).map(clean).filter(Boolean);
+  const wTr = (d.words_meanings || []).filter(w => w && w.word);
+  const wAr = (d.words_meanings_ar || []).filter(w => w && w.word);
+  const cats = (d.categories || []).map(c => D.cat[+c]).filter(Boolean);
+  const acc = (id, icon, title, body, open) => '<div class="acc' + (open ? " open" : "") + '" data-acc="' + id + '"><button>' + '<span class="ic">' + icon + "</span>" + title + I.down.replace("<svg", '<svg class="ch"') + '</button><div class="body">' + body + "</div></div>";
+  const openSet = v.open || (v.open = { exp: S.openExp, hints: S.openExp });
+  sc.innerHTML = '<div class="reader">' +
+    '<div class="rtitle">' + esc(d.title) + "</div>" +
+    (S.ar && ar ? '<div class="arbox"><div class="ar" id="artx">' + quoteAr(ar) + '</div><div class="tools">' +
+      '<button class="mini" id="hk">' + (S.hareke ? "Harekesiz" : "Harekeli") + "</button>" +
+      '<button class="mini" id="arcp">' + I.copy + "Arapçayı kopyala</button></div></div>" : "") +
+    '<div class="trtext">' + quoteAr(tr) + "</div>" +
+    '<div class="badges">' +
+      (d.grade ? '<span class="badge">' + I.check + esc(d.grade) + "</span>" : "") +
+      (d.attribution ? '<span class="badge src">' + I.book + esc(d.attribution) + "</span>" : "") +
+    "</div>" +
+    (d.explanation ? acc("exp", I.light, "Açıklama", paras(d.explanation), openSet.exp) : "") +
+    (hints.length ? acc("hints", I.list, "Hadisten çıkan faydalar", "<ol>" + hints.map(h => "<li>" + esc(h) + "</li>").join("") + "</ol>", openSet.hints) : "") +
+    (wTr.length ? acc("wtr", I.lang, "Kelime anlamları", '<div class="words">' + wTr.map(w => '<div class="word"><div class="w">' + esc(w.word) + '</div><div class="m tr">' + esc(w.meaning) + "</div></div>").join("") + "</div>", openSet.wtr) : "") +
+    (wAr.length ? acc("war", I.lang, "Kelime anlamları (Arapça)", '<div class="words">' + wAr.map(w => '<div class="word"><div class="w">' + esc(S.hareke ? w.word : stripHareke(w.word)) + '</div><div class="m">' + esc(w.meaning) + "</div></div>").join("") + "</div>", openSet.war) : "") +
+    (d.explanation_ar ? acc("expar", I.book, "Arapça şerh", '<div class="ar">' + paras(S.hareke ? d.explanation_ar : stripHareke(d.explanation_ar)) + "</div>", openSet.expar) : "") +
+    acc("note", I.note, "Notum" + (notes[v.id] ? " ✓" : ""), '<textarea class="note" id="nt" placeholder="Bu hadisle ilgili notunu yaz…">' + esc(notes[v.id] || "") + "</textarea>", openSet.note || !!notes[v.id]) +
+    (cats.length ? '<div class="catlinks">' + cats.map(c => '<button data-cat="' + c.id + '">' + esc(c.t) + "</button>").join("") + "</div>" : "") +
+    '<div class="credit">Hadis no. ' + d.id + ' · <a href="https://hadeethenc.com/tr/browse/hadith/' + d.id + '">HadeethEnc.com</a></div>' +
+    "</div>";
+  sc.querySelectorAll("[data-acc]").forEach(a => $("button", a).onclick = () => { a.classList.toggle("open"); openSet[a.dataset.acc] = a.classList.contains("open"); });
+  sc.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => push({ type: "cat", id: +b.dataset.cat }));
+  sc.querySelectorAll(".credit a").forEach(a => a.onclick = e => { e.preventDefault(); openUrl(a.href); });
+  const hk = $("#hk", sc);
+  if (hk) hk.onclick = () => { S.hareke = !S.hareke; saveS(); const t = sc.scrollTop; renderHadith(v, d, sc); sc.scrollTop = t; };
+  const ac = $("#arcp", sc);
+  if (ac) ac.onclick = () => { copyText(clean(d.hadeeth_ar)); toast("Arapça metin kopyalandı"); };
+  const nt = $("#nt", sc);
+  let ntT = 0;
+  nt.oninput = () => {
+    clearTimeout(ntT);
+    ntT = setTimeout(() => {
+      const val = nt.value.trim();
+      if (val) notes[v.id] = val; else delete notes[v.id];
+      store.set("notes", notes);
+    }, 400);
+  };
+  nt.onblur = () => { clearTimeout(ntT); const val = nt.value.trim(); if (val) notes[v.id] = val; else delete notes[v.id]; store.set("notes", notes); };
+}
+function shareText(d) {
+  const parts = [d.title];
+  if (S.ar && d.hadeeth_ar) parts.push(clean(d.hadeeth_ar));
+  parts.push(clean(d.hadeeth));
+  parts.push([d.grade, d.attribution].filter(Boolean).join(" — "));
+  parts.push("https://hadeethenc.com/tr/browse/hadith/" + d.id);
+  return parts.filter(Boolean).join("\n\n");
+}
+function copyText(t) {
+  if (N && N.copy) N.copy(t);
+  else if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {});
+}
+function share(t) {
+  if (N && N.share) N.share(t);
+  else if (navigator.share) navigator.share({ text: t }).catch(() => {});
+  else { copyText(t); toast("Kopyalandı"); }
+}
+function openUrl(u) { if (N && N.openUrl) N.openUrl(u); else window.open(u, "_blank"); }
+
+// ---------- Sesli okuma ----------
+let speaking = false, sq = [], sIdx = 0, sGen = 0, arWarned = false;
+window.__ttsEv = (id, ev) => {
+  if (!speaking || !id.startsWith("s" + sGen + "_")) return;
+  if (ev === "end" || ev === "error") { sIdx++; speakNext(); }
+};
+window.__ttsReady = () => {};
+function chunks(text, max = 380) {
+  const out = [];
+  const sents = clean(text).replace(/\n+/g, " ").split(/(?<=[.!?؟。»:;])\s+/);
+  let cur = "";
+  for (const s of sents) {
+    if ((cur + " " + s).length > max && cur) { out.push(cur); cur = s; }
+    else cur = cur ? cur + " " + s : s;
+    while (cur.length > max * 1.6) { out.push(cur.slice(0, max)); cur = cur.slice(max); }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+function ttsSpeak(id, text, lang) {
+  if (N && N.speak) return N.speak(id, text, lang, S.rate, "");
+  if (!WS) return "err";
+  const pre = lang.slice(0, 2).toLowerCase();
+  const voices = WS.getVoices() || [];
+  const vs = voices.filter(x => (x.lang || "").toLowerCase().replace("_", "-").startsWith(pre));
+  if (voices.length && !vs.length) return "nolang";
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = pre === "ar" ? "ar-SA" : "tr-TR";
+  const best = vs.find(x => /enhanced|premium|geli/i.test(x.name)) || vs.find(x => x.localService) || vs[0];
+  if (best) u.voice = best;
+  u.rate = S.rate;
+  u.onend = () => window.__ttsEv(id, "end");
+  u.onerror = () => window.__ttsEv(id, "error");
+  WS.speak(u);
+  return "ok";
+}
+if (WS && WS.getVoices) { WS.getVoices(); if ("onvoiceschanged" in WS) WS.onvoiceschanged = () => WS.getVoices(); }
+function speakHadith(d) {
+  if (!(N && N.speak) && !WS) { toast("Bu tarayıcı sesli okumayı desteklemiyor"); return; }
+  sq = [];
+  if (S.readAr && d.hadeeth_ar) chunks(stripHareke(d.hadeeth_ar)).forEach(t => sq.push({ t, l: "ar" }));
+  chunks(d.hadeeth).forEach(t => sq.push({ t, l: "tr-TR" }));
+  if (S.readExp && d.explanation) chunks(d.explanation).forEach(t => sq.push({ t, l: "tr-TR" }));
+  if (S.readExp && d.hints && d.hints.length) chunks("Faydalar. " + d.hints.map(clean).join(" ")).forEach(t => sq.push({ t, l: "tr-TR" }));
+  sIdx = 0; sGen++; speaking = true;
+  N && N.keepAwake && N.keepAwake(true);
+  setPlayBtn();
+  speakNext();
+}
+function speakNext() {
+  if (!speaking) return;
+  if (sIdx >= sq.length) { stopSpeak(); return; }
+  const it = sq[sIdx];
+  const r = ttsSpeak("s" + sGen + "_" + sIdx, it.t, it.l);
+  if (r === "nolang") {
+    if (it.l === "ar" && !arWarned) {
+      arWarned = true;
+      if (N) toast("Telefonda Arapça ses yüklü değil", "Ayarla", () => N.openTtsSettings && N.openTtsSettings());
+      else toast(IOS ? "Arapça ses yok: Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler › Arapça" : "Cihazda Arapça ses yüklü değil");
+    }
+    while (sIdx < sq.length && sq[sIdx].l === it.l) sIdx++;
+    speakNext();
+  }
+}
+function stopSpeak() {
+  const was = speaking;
+  speaking = false; sGen++;
+  if (was && N) { N.stop && N.stop(); N.keepAwake && N.keepAwake(false); }
+  if (was && WS) WS.cancel();
+  setPlayBtn();
+}
+function setPlayBtn() {
+  const b = document.getElementById("pl");
+  if (!b) return;
+  b.classList.toggle("on", speaking);
+  b.innerHTML = speaking ? I.stop + "Durdur" : I.play + "Dinle";
+}
+
+// ---------- Arama ----------
+VIEWS.search = (v, el) => {
+  const scope = v.cat ? D.cat[v.cat] : null;
+  el.innerHTML = '<div class="bar"><button class="ib" data-back>' + I.back + '</button><div class="sbox">' + I.search + '<input id="q" type="text" enterkeyhint="search" autocomplete="off" placeholder="' + (scope ? esc(scope.t) + " içinde ara" : "Kelime yaz: namaz, oruç, anne…") + '" value="' + esc(v.q || "") + '"><button id="clr" style="display:none">' + I.x + "</button></div></div>" +
+    '<div class="scroll"><div id="res"></div></div>';
+  wire(el);
+  const q = $("#q", el), res = $("#res", el), clr = $("#clr", el);
+  let tm = 0;
+  const run = async () => {
+    v.q = q.value;
+    clr.style.display = q.value ? "" : "none";
+    const terms = fold(q.value).split(" ").filter(t => t.length > 1 || /[؀-ۿ]/.test(t));
+    if (!terms.length) {
+      const sug = ["namaz", "oruç", "zekât", "hac", "anne baba", "komşu", "sabır", "dua", "tövbe", "cennet", "ilim", "güzel ahlak", "sadaka", "selam"];
+      res.innerHTML = '<div class="hint">' + (D.mode === "offline" ? "Hadisin metninde, açıklamasında ve Arapçasında arar." : "Çevrimiçi modda yalnızca başlıklarda arar.") + '</div><div class="sugg">' + sug.map(s => '<button class="chip" data-s="' + esc(s) + '">' + esc(s) + "</button>").join("") + "</div>";
+      res.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { q.value = b.dataset.s; run(); });
+      return;
+    }
+    if (!D.search) res.innerHTML = '<div class="spin"></div>';
+    let all;
+    try { all = await allForSearch(); } catch (e) { res.innerHTML = '<div class="empty">' + I.x + "Arama yüklenemedi.</div>"; return; }
+    if (v.q !== q.value) return;
+    const set = scope ? desc(scope.id) : null;
+    const out = [];
+    for (const r of all) {
+      if (set && !(r.h.c || []).some(c => set.has(c))) continue;
+      let ok = true, score = 0;
+      for (const t of terms) {
+        if (r.ft.includes(t)) score += 10;
+        else if (!r.s.includes(t)) { ok = false; break; }
+        else score += 1;
+      }
+      if (ok) out.push({ h: r.h, score });
+    }
+    out.sort((a, b) => b.score - a.score);
+    const list = out.map(o => o.h);
+    res.innerHTML = '<div class="hint">' + (list.length ? list.length + " sonuç" : "") + '</div><div id="rl"></div>';
+    renderList($("#rl", res), list, { empty: "Sonuç bulunamadı. Başka bir kelime dene.", mark: t => markTerms(t, terms) });
+  };
+  q.oninput = () => { clearTimeout(tm); tm = setTimeout(run, 220); };
+  q.onkeydown = e => { if (e.key === "Enter") { q.blur(); run(); } };
+  clr.onclick = () => { q.value = ""; run(); q.focus(); };
+  run();
+  if (!v.q) setTimeout(() => q.focus(), 250);
+};
+function markTerms(text, terms) {
+  // fold() harf sayısını korur (Türkçe harfler tek tek eşlenir); konumları buna göre işaretle
+  const src = String(text);
+  const f = src.replace(/[ıİIşŞğĞüÜöÖçÇâÂîÎûÛ]/g, c => TRF[c]).toLowerCase();
+  if (f.length !== src.length) return esc(src);
+  const marks = new Array(src.length).fill(false);
+  for (const t of terms) { let p = f.indexOf(t); while (p >= 0) { for (let k = p; k < p + t.length; k++) marks[k] = true; p = f.indexOf(t, p + t.length); } }
+  let html = "", open = false;
+  for (let k = 0; k < src.length; k++) {
+    if (marks[k] && !open) { html += "<mark>"; open = true; }
+    if (!marks[k] && open) { html += "</mark>"; open = false; }
+    html += esc(src[k]);
+  }
+  return html + (open ? "</mark>" : "");
+}
+
+// ---------- Kaydedilenler ----------
+VIEWS.saved = (v, el) => {
+  el.innerHTML = bar("Kaydedilenler") + '<div class="tabs"><button class="chip" data-t="fav">Favoriler (' + favs.length + ')</button><button class="chip" data-t="notes">Notlarım (' + Object.keys(notes).length + ')</button></div><div class="scroll"><div id="sl"></div></div>';
+  wire(el);
+  el.querySelectorAll("[data-t]").forEach(b => { b.classList.toggle("act", b.dataset.t === v.tab); b.onclick = () => { v.tab = b.dataset.t; VIEWS.saved(v, el); }; });
+  let list;
+  if (v.tab === "fav") list = favs.map(f => D.byId[f.i] || { i: f.i, t: f.t, c: [], g: "" });
+  else list = Object.keys(notes).map(Number).map(id => D.byId[id] || { i: id, t: (D.detail[id] && D.detail[id].title) || "Hadis " + id, c: [], g: "" });
+  renderList($("#sl", el), list, { empty: v.tab === "fav" ? "Henüz favori yok. Hadis sayfasındaki ★ ile ekleyebilirsin." : "Henüz not yok. Hadis sayfasındaki “Notum” bölümüne yazabilirsin.", notes: v.tab === "notes" });
+};
+
+// ---------- Ayarlar ----------
+VIEWS.settings = (v, el) => {
+  const seg = (key, opts) => '<div class="seg">' + opts.map(([val, lbl]) => '<button data-k="' + key + '" data-v="' + val + '"' + (String(S[key]) === String(val) ? ' class="act"' : "") + ">" + lbl + "</button>").join("") + "</div>";
+  const sw = key => '<button class="sw' + (S[key] ? " on" : "") + '" data-sw="' + key + '"></button>';
+  const step = (key, d, fmt) => '<div class="stepper"><button data-st="' + key + '" data-d="-' + d + '">−</button><span>' + fmt(S[key]) + '</span><button data-st="' + key + '" data-d="' + d + '">+</button></div>';
+  el.innerHTML = bar("Ayarlar") + '<div class="scroll">' +
+    '<div class="sec">Görünüm</div><div class="set">' +
+      '<div class="row"><div class="l">Tema</div>' + seg("theme", [["auto", "Oto"], ["light", "Açık"], ["sepia", "Sepya"], ["dark", "Koyu"]]) + "</div>" +
+      '<div class="row"><div class="l">Yazı boyutu</div>' + step("fs", 1, x => x) + "</div>" +
+      '<div class="row"><div class="l">Arapça yazı boyutu</div>' + step("afs", 2, x => x) + "</div>" +
+      '<div class="row"><div class="l">Arapça metni göster</div>' + sw("ar") + "</div>" +
+      '<div class="row"><div class="l">Harekeleri göster<small>Harekesiz okumayı çalışmak için kapat</small></div>' + sw("hareke") + "</div>" +
+      '<div class="row"><div class="l">Açıklamalar açık gelsin</div>' + sw("openExp") + "</div>" +
+    "</div>" +
+    '<div class="preview"><div class="ar">' + quoteAr(S.hareke ? "«إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ»" : stripHareke("«إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ»")) + '</div><div class="tr">«Ameller ancak niyetlere göredir.»</div></div>' +
+    '<div class="sec">Sesli okuma</div><div class="set">' +
+      '<div class="row"><div class="l">Okuma hızı</div>' + step("rate", 0.1, x => x.toFixed(1) + "x") + "</div>" +
+      '<div class="row"><div class="l">Önce Arapçasını oku</div>' + sw("readAr") + "</div>" +
+      '<div class="row"><div class="l">Açıklamayı ve faydaları da oku</div>' + sw("readExp") + "</div>" +
+      (N ? '<button class="row" id="ttsset" style="width:100%;text-align:left"><div class="l">Telefonun ses ayarları<small>Arapça ses yoksa buradan indirebilirsin</small></div>' + I.next.replace("<svg", '<svg class="chev"') + "</button>" :
+        '<div class="row"><div class="l">Arapça ses<small>' + (IOS ? "iPhone: Ayarlar › Erişilebilirlik › Seslendirilen İçerik › Sesler › Arapça" : "Cihazın metin okuma ayarlarından Arapça ses indirilebilir") + "</small></div></div>") +
+    "</div>" +
+    '<div class="sec">Bilgi</div><div class="set">' +
+      '<div class="row"><div class="l">' + (D.mode === "offline" ? "Çevrimdışı çalışıyor" : "Çevrimiçi çalışıyor") + "<small>" + count().toLocaleString("tr-TR") + " hadis" + (D.version ? " · veri tarihi " + esc(D.version) : "") + "</small></div></div>" +
+      '<div class="row"><div class="l">Okunan hadis<small>' + readSet.size + ' hadis okundu olarak işaretli</small></div><button class="chip" id="rst">Sıfırla</button></div>' +
+      (WEB && "caches" in window && D.mode === "offline" ? '<div class="row"><div class="l">İnternetsiz kullanım<small id="dlinfo">Açtığın hadisler kendiliğinden saklanır. Hepsini şimdi indirebilirsin (~6 MB).</small></div><button class="chip" id="dlall">İndir</button></div>' : "") +
+      '<button class="row" id="src" style="width:100%;text-align:left"><div class="l">Kaynak: HadeethEnc.com<small>Nebevi Hadisler Ansiklopedisi Tercümesi</small></div>' + I.next.replace("<svg", '<svg class="chev"') + "</button>" +
+    "</div>" +
+    '<div class="sec">Hakkında</div><div class="set"><div class="about">' +
+      "<b>Hadislerin metni, tercümesi, açıklaması ve diğer bilgileri HadeethEnc.com (Nebevi Hadisler Ansiklopedisi Tercümesi) sitesinden alınmıştır.</b> İçerikte hiçbir değişiklik, ekleme veya çıkarma yapılmamıştır; tüm hakları ve sorumluluğu yayıncısına aittir." +
+      "<ul><li>Bu uygulama HadeethEnc.com veya IslamHouse.com'un resmî uygulaması değildir; kişisel ve ücretsiz bir okuma aracıdır, reklam içermez.</li>" +
+      "<li>Veriler kaynaktan düzenli olarak güncellenir" + (D.version ? " (son güncelleme: " + esc(D.version) + ")" : "") + ".</li>" +
+      "<li>Harekeleri gizleme ve yazı boyutu gibi ayarlar yalnızca görünümü değiştirir, metni değiştirmez.</li>" +
+      "<li>Tercümelerle ilgili görüş ve düzeltmeler için kaynağa başvurun: hadeethenc.com</li></ul>" +
+    "</div></div></div>";
+  wire(el);
+  const rerender = () => { const sc = $(".scroll", el).scrollTop; VIEWS.settings(v, el); $(".scroll", el).scrollTop = sc; };
+  el.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { S[b.dataset.k] = b.dataset.v; saveS(); applyTheme(); rerender(); });
+  el.querySelectorAll("[data-sw]").forEach(b => b.onclick = () => { S[b.dataset.sw] = !S[b.dataset.sw]; saveS(); rerender(); });
+  el.querySelectorAll("[data-st]").forEach(b => b.onclick = () => {
+    const k = b.dataset.st, lim = { fs: [14, 28], afs: [18, 44], rate: [0.5, 2] }[k];
+    S[k] = Math.round(Math.min(lim[1], Math.max(lim[0], S[k] + parseFloat(b.dataset.d))) * 10) / 10;
+    saveS(); applyTheme(); rerender();
+  });
+  if ($("#ttsset", el)) $("#ttsset", el).onclick = () => N && N.openTtsSettings && N.openTtsSettings();
+  const dl = $("#dlall", el);
+  if (dl) dl.onclick = () => downloadAll(dl);
+  $("#src", el).onclick = () => openUrl("https://hadeethenc.com/tr");
+  $("#rst", el).onclick = () => toast("Okundu işaretleri silinsin mi?", "Sil", () => { readSet = new Set(); store.set("read", []); rerender(); });
+};
+
+async function downloadAll(btn) {
+  if (!("caches" in window)) return;
+  btn.disabled = true;
+  const info = $("#dlinfo");
+  const c = await caches.open("hds-data");
+  const ids = D.index.map(h => h.i);
+  let done = 0, fail = 0, k = 0;
+  const work = async () => {
+    while (k < ids.length) {
+      const u = "data/h/" + ids[k++] + ".json";
+      try { if (!(await c.match(u))) { const r = await fetch(u); if (r.ok) await c.put(u, r); else fail++; } } catch (e) { fail++; }
+      done++;
+      if (info && done % 25 === 0) info.textContent = "İndiriliyor… " + done + " / " + ids.length;
+    }
+  };
+  await Promise.all([work(), work(), work(), work(), work(), work()]);
+  if (info) info.textContent = fail ? fail + " hadis indirilemedi, tekrar dene." : "Tamam: " + ids.length + " hadis internetsiz okunabilir.";
+  btn.disabled = false;
+}
+function iosBanner(el) {
+  if (!WEB || !IOS || STANDALONE || store.get("iosHint", false)) return;
+  const box = document.createElement("div");
+  box.className = "ios";
+  box.innerHTML = I.share + '<div>Uygulama gibi kullanmak için Safari\'de alttaki <b>Paylaş</b> düğmesine dokun, sonra <b>Ana Ekrana Ekle</b>\'yi seç.</div><button class="x">' + I.x + "</button>";
+  $(".x", box).onclick = () => { store.set("iosHint", true); box.remove(); };
+  const sp = $("#sp", el);
+  if (sp) sp.after(box);
+}
+if (WEB && "serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+
+// ---------- Başlat ----------
+applyTheme();
+(async () => {
+  app.innerHTML = '<div class="view"><div class="spin" style="margin-top:45vh"></div></div>';
+  try { await loadData(); }
+  catch (e) {
+    app.innerHTML = '<div class="view"><div class="empty" style="margin-top:30vh">' + I.x + 'Hadisler yüklenemedi.<br>İnternet bağlantını kontrol et.<br><br><button class="chip" onclick="location.reload()">Tekrar dene</button></div></div>';
+    return;
+  }
+  push({ type: "home" });
+  if (N && N.ready) N.ready();
+})();
+</script>
+</body>
+</html>
