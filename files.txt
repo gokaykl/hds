@@ -1,0 +1,16 @@
+web:
+apple-touch-icon.png
+data
+fonts
+icon-192.png
+icon-512.png
+icon-maskable-512.png
+index.html
+manifest.webmanifest
+sw.js
+
+web/data:
+cats.json
+h
+index.json
+search.json
